@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#162 CRM Dashboard — Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#0e3a3a"/><circle cx="17" cy="18" r="6" fill="#2dd4bf"/><circle cx="32" cy="18" r="6" fill="#f59e0b"/><path d="M8 38c2-6 6-9 9-9s7 3 9 9" fill="none" stroke="#e6fffa" stroke-width="3" stroke-linecap="round"/><path d="M27 38c1-4 3-6 5-6s4 2 6 6" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></svg>
+      <div><div class="brand-name">Pipeline CRM</div><div class="brand-sub">#162 · Advanced</div></div>
+    </div>
+    <nav class="nav" aria-label="CRM sections">
+      <button data-view="dashboard" class="nav-btn active">Dashboard</button>
+      <button data-view="pipeline" class="nav-btn">Pipeline</button>
+      <button data-view="contacts" class="nav-btn">Contacts</button>
+      <button data-view="companies" class="nav-btn">Companies</button>
+      <button data-view="activities" class="nav-btn">Activities</button>
+    </nav>
+    <div class="side-note">Demo workspace. Seed records are sample data stored only in your browser (localStorage). No server, no live sync.</div>
+    <button id="resetBtn" class="ghost-btn">Reset demo data</button>
+    <button id="exportBtn" class="ghost-btn">Export JSON</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>#162 CRM Dashboard</h1>
+        <p class="sub">Advanced · Leads, deals pipeline, companies and follow-up activities</p>
+      </div>
+      <div class="searchbox">
+        <label for="globalSearch">Search</label>
+        <input id="globalSearch" type="search" placeholder="Name, company, deal, city...">
+      </div>
+    </header>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="grid-2">
+        <div class="card"><h2>Pipeline value by stage (INR)</h2><div id="barChart"></div></div>
+        <div class="card"><h2>Deals by stage</h2><div id="donutChart" class="donut-wrap"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h2>Top open deals</h2><div id="topDeals"></div></div>
+        <div class="card"><h2>Upcoming activities</h2><div id="dashActivities"></div></div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section id="view-pipeline" class="view hidden">
+      <div class="toolbar">
+        <label>Sort deals
+          <select id="dealSort">
+            <option value="value-desc">Value: high to low</option>
+            <option value="value-asc">Value: low to high</option>
+            <option value="close-asc">Close date: soonest</option>
+            <option value="title-asc">Title A-Z</option>
+          </select>
+        </label>
+        <span class="hint">Drag a card to another stage, or use its Move buttons.</span>
+      </div>
+      <div class="card form-card">
+        <h2 id="dealFormTitle">Add deal</h2>
+        <form id="dealForm" novalidate>
+          <input type="hidden" id="dealId">
+          <label>Title *<input id="dealTitle" required placeholder="Website redesign"></label>
+          <label>Contact<select id="dealContact"></select></label>
+          <label>Company<select id="dealCompany"></select></label>
+          <label>Value (INR) *<input id="dealValue" type="number" min="1" step="1" placeholder="75000"></label>
+          <label>Stage<select id="dealStage"></select></label>
+          <label>Expected close<input id="dealClose" type="date"></label>
+          <div class="form-actions"><button type="submit" class="primary">Save deal</button><button type="button" id="dealCancel" class="ghost-btn dark">Clear</button></div>
+          <p class="err" id="dealErr"></p>
+        </form>
+      </div>
+      <div id="board" class="board"></div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section id="view-contacts" class="view hidden">
+      <div class="toolbar">
+        <label>Status
+          <select id="contactStatusFilter"><option value="">All</option><option>Lead</option><option>Qualified</option><option>Customer</option><option>Churned</option></select>
+        </label>
+        <label>Source
+          <select id="contactSourceFilter"><option value="">All</option><option>Website</option><option>Referral</option><option>Cold email</option><option>Walk-in</option><option>Social</option></select>
+        </label>
+        <label>Sort
+          <select id="contactSort"><option value="name-asc">Name A-Z</option><option value="name-desc">Name Z-A</option><option value="newest">Newest first</option></select>
+        </label>
+      </div>
+      <div class="card form-card">
+        <h2 id="contactFormTitle">Add contact</h2>
+        <form id="contactForm" novalidate>
+          <input type="hidden" id="contactId">
+          <label>Name *<input id="contactName" placeholder="Priya Sharma"></label>
+          <label>Email *<input id="contactEmail" type="email" placeholder="priya@example.com"></label>
+          <label>Phone<input id="contactPhone" placeholder="+91 98XXX XXXXX"></label>
+          <label>Company<select id="contactCompany"></select></label>
+          <label>Status<select id="contactStatus"><option>Lead</option><option>Qualified</option><option>Customer</option><option>Churned</option></select></label>
+          <label>Source<select id="contactSource"><option>Website</option><option>Referral</option><option>Cold email</option><option>Walk-in</option><option>Social</option></select></label>
+          <div class="form-actions"><button type="submit" class="primary">Save contact</button><button type="button" id="contactCancel" class="ghost-btn dark">Clear</button></div>
+          <p class="err" id="contactErr"></p>
+        </form>
+      </div>
+      <div class="card"><div id="contactList"></div></div>
+    </section>
+
+    <!-- COMPANIES -->
+    <section id="view-companies" class="view hidden">
+      <div class="card form-card">
+        <h2 id="companyFormTitle">Add company</h2>
+        <form id="companyForm" novalidate>
+          <input type="hidden" id="companyId">
+          <label>Company name *<input id="companyName" placeholder="Acme Traders"></label>
+          <label>Industry<input id="companyIndustry" placeholder="Retail"></label>
+          <label>City<input id="companyCity" placeholder="Hyderabad"></label>
+          <label>Employees<input id="companySize" type="number" min="1" step="1" placeholder="25"></label>
+          <div class="form-actions"><button type="submit" class="primary">Save company</button><button type="button" id="companyCancel" class="ghost-btn dark">Clear</button></div>
+          <p class="err" id="companyErr"></p>
+        </form>
+      </div>
+      <div id="companyGrid" class="company-grid"></div>
+    </section>
+
+    <!-- ACTIVITIES -->
+    <section id="view-activities" class="view hidden">
+      <div class="toolbar">
+        <label>Show
+          <select id="activityFilter"><option value="all">All</option><option value="pending">Pending</option><option value="done">Done</option><option value="overdue">Overdue</option></select>
+        </label>
+      </div>
+      <div class="card form-card">
+        <h2>Add activity / task</h2>
+        <form id="activityForm" novalidate>
+          <label>Title *<input id="activityTitle" placeholder="Call Priya about proposal"></label>
+          <label>Type<select id="activityType"><option>Call</option><option>Email</option><option>Meeting</option><option>Task</option><option>Demo</option></select></label>
+          <label>Due date *<input id="activityDue" type="date"></label>
+          <label>Related contact<select id="activityContact"></select></label>
+          <div class="form-actions"><button type="submit" class="primary">Add activity</button></div>
+          <p class="err" id="activityErr"></p>
+        </form>
+      </div>
+      <div class="card"><div id="activityList"></div></div>
+    </section>
+
+    <footer class="footer">Built by MITHAIGHAR TOUFIQ · Project #162 of 280 · Advanced</footer>
+  </main>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
